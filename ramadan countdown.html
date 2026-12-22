@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}</style>
+<title>Ramadan countdown</title>
+<meta name="claude:search" content="A Ramadan countdown page showing today's Hijri date, a drawing of the current moon phase, and the days and hours left until Ramadan in two circles. Dark night-sky design with stars, hanging lanterns and a mosque skyline.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap">
+<style>
+/* Night sky, single theme. Date and moon side by side, countdown rings below. */
+:root{--sky:#0e1738;--sky2:#1c2a5c;--ink:#f1eedf;--dim:#a9b3d6;--gold:#e5b95c;--line:#3a4a85;
+--disp:Marcellus,Georgia,serif;color-scheme:dark}
+html{background:var(--sky)}
+body{isolation:isolate;background:radial-gradient(120% 70% at 50% 0,var(--sky2),var(--sky) 70%);color:var(--ink);font-family:var(--disp);min-height:100vh;text-align:center}
+main{max-width:760px;margin:0 auto;padding-block:20px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:44px}
+.today{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:28px 56px}
+.label{margin:0 0 6px;color:var(--dim);font-size:16px}
+h1{margin:0 0 10px;font-weight:400;font-size:clamp(34px,8vw,52px);line-height:1.15}
+.greg{color:var(--dim);font-size:16px;margin:0}
+figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+#moon{width:200px;height:200px}
+figcaption{color:var(--dim);font-size:15px}
+h2{font-weight:400;font-size:26px;margin:0 0 20px;text-wrap:balance}
+.rings{display:flex;justify-content:center;gap:clamp(12px,5vw,48px)}
+.ring{width:min(230px,42vw);aspect-ratio:1;border-radius:50%;border:2px solid var(--gold);outline:1px solid var(--line);outline-offset:8px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.num{font-size:clamp(52px,15vw,92px);line-height:1;font-variant-numeric:lining-nums tabular-nums}
+.unit{color:var(--gold);font-size:18px;margin-top:6px}
+.target{color:var(--dim);margin:28px 0 0;font-size:16px}
+.adjust{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;color:var(--dim);font-size:14px}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.lanterns,.skyline{display:block;width:100%;max-width:760px;margin:0 auto;pointer-events:none}
+.lanterns{height:auto}
+.skyline{height:auto;margin-top:8px}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--sky)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.board{display:flex;flex-direction:column;gap:44px}
+/* Landscape screens: one screen, date and moon on the left, countdown on the right */
+@media (orientation:landscape) and (min-width:640px){
+body{min-height:0}
+main{max-width:1280px;box-sizing:border-box;height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:420px;padding-block:0 6px;gap:1vh}
+.lanterns{height:17vh;max-width:none;flex:none}
+.skyline{height:13vh;max-width:none;margin:0 auto;flex:none}
+.board{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:3vw}
+.today{flex-direction:column;gap:2.5vh}
+.label,.greg{font-size:clamp(14px,2.4vh,20px)}
+h1{font-size:min(8vh,4.6vw);margin-bottom:.5vh}
+figure{gap:1vh}
+#moon{width:min(27vh,24vw);height:min(27vh,24vw)}
+h2{font-size:clamp(20px,4.2vh,36px);margin-bottom:4vh}
+.rings{gap:3vw}
+.ring{width:min(34vh,19vw)}
+.num{font-size:min(14vh,8vw)}
+.unit{font-size:clamp(14px,2.8vh,24px);margin-top:.8vh}
+.target{margin-top:4vh;font-size:clamp(13px,2.2vh,18px)}
+.adjust{font-size:13px;flex:none}
+button{padding:3px 12px}
+}
+</style>
+<canvas id="stars" aria-hidden="true"></canvas>
+<main>
+<svg class="lanterns" viewBox="0 0 760 130" aria-hidden="true"><defs><radialGradient id="glow"><stop offset="0" stop-color="#ffcf70" stop-opacity=".45"/><stop offset="1" stop-color="#ffcf70" stop-opacity="0"/></radialGradient></defs><g transform="translate(50,0)"><path d="M0 0V30" stroke="#e5b95c" stroke-opacity=".55"/><g transform="translate(0,30) scale(1.15)"><circle cy="30" r="30" fill="url(#glow)"/><circle cy="3" r="3" fill="none" stroke="#e5b95c" stroke-width="1.5"/><path d="M-11 17Q-9 7 0 6Q9 7 11 17Z" fill="#e5b95c"/><path d="M-11 17L-15 31L-9 46H9L15 31L11 17Z" fill="#ffd98a" fill-opacity=".85" stroke="#e5b95c" stroke-width="2"/><path d="M-5 17L-7 31L-4 46M5 17L7 31L4 46M-15 31H15" fill="none" stroke="#9a7430" stroke-width="1.2"/><path d="M-10 46H10L6 52H-6Z" fill="#e5b95c"/></g></g><g transform="translate(140,0)"><path d="M0 0V62" stroke="#e5b95c" stroke-opacity=".55"/><g transform="translate(0,62) scale(0.85)"><circle cy="30" r="30" fill="url(#glow)"/><circle cy="3" r="3" fill="none" stroke="#e5b95c" stroke-width="1.5"/><path d="M-11 17Q-9 7 0 6Q9 7 11 17Z" fill="#e5b95c"/><path d="M-11 17L-15 31L-9 46H9L15 31L11 17Z" fill="#ffd98a" fill-opacity=".85" stroke="#e5b95c" stroke-width="2"/><path d="M-5 17L-7 31L-4 46M5 17L7 31L4 46M-15 31H15" fill="none" stroke="#9a7430" stroke-width="1.2"/><path d="M-10 46H10L6 52H-6Z" fill="#e5b95c"/></g></g><g transform="translate(230,0)"><path d="M0 0V18" stroke="#e5b95c" stroke-opacity=".55"/><g transform="translate(0,18) scale(0.7)"><circle cy="30" r="30" fill="url(#glow)"/><circle cy="3" r="3" fill="none" stroke="#e5b95c" stroke-width="1.5"/><path d="M-11 17Q-9 7 0 6Q9 7 11 17Z" fill="#e5b95c"/><path d="M-11 17L-15 31L-9 46H9L15 31L11 17Z" fill="#ffd98a" fill-opacity=".85" stroke="#e5b95c" stroke-width="2"/><path d="M-5 17L-7 31L-4 46M5 17L7 31L4 46M-15 31H15" fill="none" stroke="#9a7430" stroke-width="1.2"/><path d="M-10 46H10L6 52H-6Z" fill="#e5b95c"/></g></g><g transform="translate(530,0)"><path d="M0 0V18" stroke="#e5b95c" stroke-opacity=".55"/><g transform="translate(0,18) scale(0.7)"><circle cy="30" r="30" fill="url(#glow)"/><circle cy="3" r="3" fill="none" stroke="#e5b95c" stroke-width="1.5"/><path d="M-11 17Q-9 7 0 6Q9 7 11 17Z" fill="#e5b95c"/><path d="M-11 17L-15 31L-9 46H9L15 31L11 17Z" fill="#ffd98a" fill-opacity=".85" stroke="#e5b95c" stroke-width="2"/><path d="M-5 17L-7 31L-4 46M5 17L7 31L4 46M-15 31H15" fill="none" stroke="#9a7430" stroke-width="1.2"/><path d="M-10 46H10L6 52H-6Z" fill="#e5b95c"/></g></g><g transform="translate(620,0)"><path d="M0 0V62" stroke="#e5b95c" stroke-opacity=".55"/><g transform="translate(0,62) scale(0.85)"><circle cy="30" r="30" fill="url(#glow)"/><circle cy="3" r="3" fill="none" stroke="#e5b95c" stroke-width="1.5"/><path d="M-11 17Q-9 7 0 6Q9 7 11 17Z" fill="#e5b95c"/><path d="M-11 17L-15 31L-9 46H9L15 31L11 17Z" fill="#ffd98a" fill-opacity=".85" stroke="#e5b95c" stroke-width="2"/><path d="M-5 17L-7 31L-4 46M5 17L7 31L4 46M-15 31H15" fill="none" stroke="#9a7430" stroke-width="1.2"/><path d="M-10 46H10L6 52H-6Z" fill="#e5b95c"/></g></g><g transform="translate(710,0)"><path d="M0 0V30" stroke="#e5b95c" stroke-opacity=".55"/><g transform="translate(0,30) scale(1.15)"><circle cy="30" r="30" fill="url(#glow)"/><circle cy="3" r="3" fill="none" stroke="#e5b95c" stroke-width="1.5"/><path d="M-11 17Q-9 7 0 6Q9 7 11 17Z" fill="#e5b95c"/><path d="M-11 17L-15 31L-9 46H9L15 31L11 17Z" fill="#ffd98a" fill-opacity=".85" stroke="#e5b95c" stroke-width="2"/><path d="M-5 17L-7 31L-4 46M5 17L7 31L4 46M-15 31H15" fill="none" stroke="#9a7430" stroke-width="1.2"/><path d="M-10 46H10L6 52H-6Z" fill="#e5b95c"/></g></g><path d="M392 28a26 26 0 1 0 8 46a21 21 0 1 1-8-46Z" fill="#e5b95c"/></svg>
+<div class="board">
+<section class="today">
+  <div>
+    <p class="label">Today's Hijri date</p>
+    <h1 id="hijri"></h1>
+    <p class="greg" id="greg"></p>
+  </div>
+  <figure>
+    <canvas id="moon" width="400" height="400" role="img"></canvas>
+    <figcaption id="phase"></figcaption>
+  </figure>
+</section>
+<section>
+  <h2 id="heading"></h2>
+  <div class="rings">
+    <div class="ring"><span class="num" id="days"></span><span class="unit" id="dLabel"></span></div>
+    <div class="ring"><span class="num" id="hours"></span><span class="unit" id="hLabel"></span></div>
+  </div>
+  <p class="target" id="target"></p>
+</section>
+</div>
+<div class="adjust" role="group" aria-label="Adjust Hijri date">
+  <span>Moon sighting differs where you are?</span>
+  <button id="m1" data-o="-1">1 day behind</button>
+  <button id="z0" data-o="0">Standard</button>
+  <button id="p1" data-o="1">1 day ahead</button>
+</div>
+<svg class="skyline" viewBox="0 0 760 120" aria-hidden="true"><path d="M114 120V63H110V57H115V45L120 27L125 45V57H130V63H126V120ZM151 120V95C151 64.4 178.2 61 185 49.099999999999994C191.8 61 219 64.4 219 95V120ZM233 120V105C233 85.2 250.6 83 255 75.3C259.4 83 277 85.2 277 105V120ZM304 120V48H300V42H305V30L310 12L315 30V42H320V48H316V120ZM328 120V88C328 41.199999999999996 369.6 36 380 17.799999999999997C390.4 36 432 41.199999999999996 432 88V120ZM444 120V48H440V42H445V30L450 12L455 30V42H460V48H456V120ZM483 120V105C483 85.2 500.6 83 505 75.3C509.4 83 527 85.2 527 105V120ZM541 120V95C541 64.4 568.2 61 575 49.099999999999994C581.8 61 609 64.4 609 95V120ZM634 120V63H630V57H635V45L640 27L645 45V57H650V63H646V120ZM0 120V108H760V120Z" fill="#070d26"/><g fill="#e5b95c" fill-opacity=".8"><path d="M181 116v-9q4-7 8 0v9Z"/><path d="M251 116v-9q4-7 8 0v9Z"/><path d="M358 116v-9q4-7 8 0v9Z"/><path d="M376 116v-9q4-7 8 0v9Z"/><path d="M394 116v-9q4-7 8 0v9Z"/><path d="M501 116v-9q4-7 8 0v9Z"/><path d="M571 116v-9q4-7 8 0v9Z"/></g></svg>
+</main>
+<script>
+const MONTHS=["Muharram","Safar","Rabi al-Awwal","Rabi al-Thani","Jumada al-Awwal","Jumada al-Thani","Rajab","Sha'ban","Ramadan","Shawwal","Dhu al-Qadah","Dhu al-Hijjah"];
+const fmt=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"numeric",year:"numeric",timeZone:"UTC"});
+let offset=0;try{const v=Number(localStorage.getItem("hijriOffset"));if([-1,0,1].includes(v))offset=v}catch(e){}
+const $=id=>document.getElementById(id);
+
+// Hijri date of a local calendar day (noon UTC avoids timezone and DST slips)
+function hijri(date){
+  const p=fmt.formatToParts(new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()+offset,12)));
+  const g=t=>parseInt(p.find(x=>x.type===t).value,10);
+  return{d:g("day"),m:g("month"),y:g("year")};
+}
+function nextRamadan(now){
+  for(let i=1;i<400;i++){
+    const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
+    const h=hijri(d);
+    if(h.m===9&&h.d===1)return{date:d,year:h.y};
+  }
+}
+// Sun-Moon elongation in degrees (Meeus, main terms)
+function elongation(date){
+  const T=(date.getTime()/86400000+2440587.5-2451545)/36525,r=Math.PI/180;
+  const D=297.8501921+445267.1114034*T,M=357.5291092+35999.0502909*T,Mp=134.9633964+477198.8675055*T,F=93.272095+483202.0175233*T;
+  const s=a=>Math.sin(a*r);
+  const e=D+6.289*s(Mp)-2.100*s(M)+1.274*s(2*D-Mp)+0.658*s(2*D)+0.214*s(2*Mp)-0.114*s(2*F);
+  return((e%360)+360)%360;
+}
+function phaseName(e,lit){
+  if(lit<0.01)return"New moon";
+  if(lit>0.98)return"Full moon";
+  const wax=e<180;
+  if(Math.abs(lit-.5)<0.04)return wax?"First quarter":"Last quarter";
+  return(wax?"Waxing ":"Waning ")+(lit<.5?"crescent":"gibbous");
+}
+const MARIA=[[-.35,-.45,.27],[.18,-.42,.19],[.38,-.14,.22],[.66,-.24,.11],[.55,.14,.17],[-.62,-.05,.3],[-.5,.3,.2],[-.18,.34,.18],[-.12,-.16,.14],[.3,.34,.1],[-.1,.72,.06]];
+function drawMoon(e){
+  const c=$("moon"),x=c.getContext("2d"),S=c.width,R=S/2-8,img=x.createImageData(S,S);
+  const a=e*Math.PI/180,sx=Math.sin(a),sz=-Math.cos(a); // sun direction; lit side on the right while waxing (northern view)
+  for(let j=0;j<S;j++)for(let i=0;i<S;i++){
+    const u=(i-S/2)/R,v=(j-S/2)/R,q=u*u+v*v;if(q>1)continue;
+    const z=Math.sqrt(1-q),light=u*sx+z*sz;
+    let tone=1;
+    for(const[mx,my,mr]of MARIA){
+      const wob=.035*Math.sin(23*u+mx*9)*Math.sin(19*v+my*7);
+      const d=Math.hypot(u-mx,v-my)+wob;
+      tone-=.22*Math.min(1,Math.max(0,(mr-d)/.09));
+    }
+    tone=Math.max(.64,tone)+.035*Math.sin(61*u+13*v)*Math.sin(47*v-17*u);
+    const k=Math.min(1,Math.max(0,light*14+.5)),shade=(.78+.22*z)*tone;
+    const n=(i+j*S)*4;
+    img.data[n]  =30+(246*shade-30)*k;
+    img.data[n+1]=38+(238*shade-38)*k;
+    img.data[n+2]=68+(214*shade-68)*k;
+    img.data[n+3]=255*Math.min(1,(1-Math.sqrt(q))*R);
+  }
+  x.putImageData(img,0,0);
+}
+function render(){
+  const now=new Date(),h=hijri(now);
+  $("hijri").textContent=`${h.d} ${MONTHS[h.m-1]} ${h.y}`;
+  const long={weekday:"long",day:"numeric",month:"long",year:"numeric"};
+  $("greg").textContent=now.toLocaleDateString("en-GB",long);
+  const e=elongation(now),lit=(1-Math.cos(e*Math.PI/180))/2,name=phaseName(e,lit);
+  drawMoon(e);
+  $("phase").textContent=`${name}, ${Math.round(lit*100)}% lit`;
+  $("moon").setAttribute("aria-label",$("phase").textContent);
+  const nr=nextRamadan(now),total=Math.max(0,Math.floor((nr.date-now)/3600000));
+  const days=Math.floor(total/24),hrs=total%24;
+  $("heading").textContent=h.m===9?`Ramadan Mubarak, today is day ${h.d}. Next Ramadan in`:"Ramadan begins in";
+  $("days").textContent=days;$("hours").textContent=hrs;
+  $("dLabel").textContent=days===1?"day":"days";$("hLabel").textContent=hrs===1?"hour":"hours";
+  $("target").textContent=`1 Ramadan ${nr.year} is expected on ${nr.date.toLocaleDateString("en-GB",long)}, subject to moon sighting.`;
+  document.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.o)===offset));
+}
+document.querySelectorAll("button").forEach(b=>b.onclick=()=>{offset=Number(b.dataset.o);try{localStorage.setItem("hijriOffset",offset)}catch(e){}render()});
+// Fixed pattern of stars, redrawn to fit the window
+function drawStars(){
+  const c=$("stars"),w=c.clientWidth,h=c.clientHeight,k=window.devicePixelRatio||1,x=c.getContext("2d");
+  c.width=w*k;c.height=h*k;x.scale(k,k);
+  let seed=9;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const n=Math.round(w*h/4500);
+  for(let i=0;i<n;i++){
+    const px=rnd()*w,py=rnd()*h,big=rnd()>.94,r=big?2.5+rnd()*2.5:.4+rnd()*1.1;
+    x.globalAlpha=.3+rnd()*.6;x.fillStyle=rnd()>.75?"#ffe2a6":"#f1eedf";x.beginPath();
+    if(big){x.moveTo(px,py-r*1.6);for(const[dx,dy]of[[r*1.6,0],[0,r*1.6],[-r*1.6,0],[0,-r*1.6]])x.quadraticCurveTo(px,py,px+dx,py+dy)}
+    else x.arc(px,py,r,0,7);
+    x.fill();
+  }
+}
+drawStars();
+addEventListener("resize",drawStars);
+render();
+setInterval(render,60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
+</script>
